@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneCake — AI Agent Traffic Analytics untuk Medsos</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--r:20px}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .4s,color .4s}
+body[data-theme="cake"]{--bg:linear-gradient(135deg,#fff1f2,#ffe4e6 45%,#fef3c7);--bg2:#fff;--card:rgba(255,255,255,.82);--card2:#fff;--text:#3f2a33;--muted:#8a6d78;--border:rgba(244,114,182,.25);--accent:#ec4899;--accent2:#f59e0b;--accent3:#8b5cf6;--shadow:0 12px 32px rgba(236,72,153,.16);--chip:#fce7f3}
+body[data-theme="minimal"]{--bg:#f8fafc;--bg2:#fff;--card:#fff;--card2:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent:#0f172a;--accent2:#2563eb;--accent3:#64748b;--shadow:0 6px 20px rgba(15,23,42,.07);--chip:#f1f5f9}
+body[data-theme="neon"]{--bg:linear-gradient(135deg,#050510,#0f0a2e 55%,#1a0533);--bg2:#0b0b1e;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.08);--text:#f1f5f9;--muted:#a5b4fc;--border:rgba(168,85,247,.35);--accent:#a855f7;--accent2:#22d3ee;--accent3:#f472b6;--shadow:0 0 0 1px rgba(168,85,247,.2),0 16px 40px rgba(0,0,0,.5);--chip:rgba(168,85,247,.18)}
+body[data-theme="glass"]{--bg:linear-gradient(135deg,#0f172a,#1e293b 40%,#312e81);--bg2:#111827;--card:rgba(255,255,255,.08);--card2:rgba(255,255,255,.12);--text:#f8fafc;--muted:#cbd5e1;--border:rgba(255,255,255,.16);--accent:#38bdf8;--accent2:#818cf8;--accent3:#34d399;--shadow:0 18px 40px rgba(0,0,0,.35);--chip:rgba(56,189,248,.16)}
+body[data-theme="sunset"]{--bg:linear-gradient(135deg,#fff7ed,#fed7aa 40%,#fbcfe8);--bg2:#fff;--card:rgba(255,255,255,.85);--card2:#fff;--text:#431407;--muted:#9a3412;--border:rgba(249,115,22,.28);--accent:#ea580c;--accent2:#db2777;--accent3:#f59e0b;--shadow:0 12px 32px rgba(234,88,12,.18);--chip:#ffedd5}
+body[data-theme="ocean"]{--bg:linear-gradient(135deg,#ecfeff,#bae6fd 45%,#ddd6fe);--bg2:#fff;--card:rgba(255,255,255,.85);--card2:#fff;--text:#082f49;--muted:#0369a1;--border:rgba(14,165,233,.28);--accent:#0284c7;--accent2:#0d9488;--accent3:#7c3aed;--shadow:0 12px 32px rgba(2,132,199,.16);--chip:#e0f2fe}
+body{background:var(--bg)}
+html{background:var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.logo{display:flex;gap:14px;align-items:center}
+.cake{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow);color:#fff}
+h1{font-size:30px;letter-spacing:-.5px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;backdrop-filter:blur(10px)}
+.live{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.25);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(34,197,94,.08)}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+section{margin-bottom:18px}
+.sec{padding:18px}
+.sec h2{font-size:17px;margin-bottom:4px}.sec p{color:var(--muted);font-size:13px;margin-bottom:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;transition:.2s}
+.tab:hover{transform:translateY(-2px);border-color:var(--accent)}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.tab .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dates{display:flex;gap:8px;flex-wrap:wrap}
+.date{border:1px solid var(--border);background:var(--card2);color:var(--text);border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer}
+.date.active{background:var(--text);color:var(--bg2)}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.theme{border:2px solid var(--border);border-radius:16px;padding:12px;cursor:pointer;background:var(--card2);text-align:left;color:var(--text)}
+.theme.active{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.theme b{display:block;font-size:13px}.theme span{font-size:12px;color:var(--muted)}
+.swatches{display:flex;gap:5px;margin-top:8px}.swatches i{width:18px;height:18px;border-radius:50%;display:block;border:2px solid rgba(255,255,255,.7)}
+.pickers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.picker{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:12px}
+.picker label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:8px}
+.picker input[type=color]{width:100%;height:38px;border:none;border-radius:10px;cursor:pointer;background:none}
+.picker .hex{font-size:12px;font-weight:700;margin-top:6px}
+.btn{border:none;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.kpi{padding:18px;position:relative;overflow:hidden;transition:.25s}
+.kpi:hover{transform:translateY(-4px)}
+.kpi::after{content:"";position:absolute;right:-18px;top:-18px;width:86px;height:86px;border-radius:50%;background:linear-gradient(135deg,var(--accent),transparent);opacity:.18}
+.kpi .lbl{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font-size:32px;font-weight:900;letter-spacing:-1px;margin:6px 0 4px}
+.kpi .delta{font-size:12px;font-weight:800}.up{color:#16a34a}.down{color:#dc2626}
+.kpi .foot{font-size:12px;color:var(--muted);margin-top:6px}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.grid2>*,.grid3>*,.kpis>*{min-width:0}
+.card{min-width:0;overflow:hidden}
+table{min-width:560px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.chartbox{padding:18px}.chartbox h3{font-size:15px;margin-bottom:2px}.chartbox p{font-size:12px;color:var(--muted);margin-bottom:12px}
+.chartwrap{position:relative;height:260px}.chartwrap.sm{height:240px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:10px 8px;border-bottom:1px solid var(--border)}
+td{padding:12px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr.row{cursor:pointer}tr.row:hover td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.badge{display:inline-block;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+.b-human{background:#dcfce7;color:#166534}.b-agent{background:#dbeafe;color:#1e40af}.b-mixed{background:#fef3c7;color:#92400e}.b-bot{background:#fee2e2;color:#991b1b}
+.b-ok{background:#dcfce7;color:#166534}.b-stuck{background:#fee2e2;color:#991b1b}
+.plat{display:inline-flex;align-items:center;gap:7px;font-weight:700}.plat i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:10px;font-style:normal;font-weight:900}
+.detail{padding:18px}.timeline{margin:12px 0}.step{display:flex;gap:12px;margin-bottom:10px}.step .t{font-weight:900;font-size:12px;background:var(--chip);border-radius:8px;padding:5px 8px;white-space:nowrap;height:fit-content}.step p{font-size:13px}
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.layer{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:12px}.layer b{font-size:13px}.layer p{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.rank{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}.rank:last-child{border:none}
+.rank .n{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-weight:900}
+.bar{flex:1;height:8px;background:var(--chip);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.list li{list-style:none;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px}.list li:last-child{border:none}.list b{color:var(--accent)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px}.mini div{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:11px}
+footer{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;padding:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}h1{font-size:24px}.kpi .val{font-size:26px}.wrap{padding:14px 10px 30px}table{font-size:12px}.hide-m{display:none}}
+</style></head>
+<body data-theme="cake">
+<div class="wrap">
+<header>
+<div class="logo"><div class="cake">🍰</div><div><h1>OneCake</h1><div class="sub">AI Agent Traffic Analytics untuk Medsos — YouTube • FB • IG • Threads • TikTok • Telegram • WhatsApp • Olshop</div></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill"><span class="live"></span> Live Demo</span><span class="pill">v1.0 • GitHub Pages</span><span class="pill" id="clock">—</span></div>
+</header>
+
+<section class="card sec"><h2>🎨 Sesuaikan Tampilan</h2><p>Pilih style, ubah warna dashboard &amp; grafik sesukamu. Semua tersimpan otomatis di browser (localStorage).</p>
+<div class="themes" id="themes"></div>
+<div class="pickers" id="pickers"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center">
+<span style="font-size:13px;font-weight:800">Palet Grafik:</span><span id="palettes" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+<button class="btn ghost" onclick="resetAll()">↺ Reset Tampilan</button>
+<span id="savedNote" style="font-size:12px;color:var(--muted)">Perubahan tersimpan otomatis ✓</span>
+</div></section>
+
+<section><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+<div class="tabs" id="tabs"></div>
+<div class="dates" id="dates"><button class="date" data-d="24h">24 Jam</button><button class="date" data-d="7d">7 Hari</button><button class="date active" data-d="30d">30 Hari</button></div>
+</div></section>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="grid2">
+<div class="card chartbox"><h3>📈 Tren Traffic — Human vs Agent (14 hari)</h3><p id="trendSub">Semua platform • 30 hari terakhir</p><div class="chartwrap"><canvas id="trendChart"></canvas></div></div>
+<div class="card chartbox"><h3>🍩 Top Agent</h3><p>Siapa yang paling sering berkunjung</p><div class="chartwrap"><canvas id="donutChart"></canvas></div></div>
+</section>
+
+<section class="grid2">
+<div class="card chartbox"><h3>📊 Sesi per Platform</h3><p>Bandingkan traffic antar medsos &amp; olshop</p><div class="chartwrap sm"><canvas id="barChart"></canvas></div></div>
+<div class="card chartbox"><h3>🔻 Funnel — Jalur Agent</h3><p>Lihat → Klik Bio → Follow / Subscribe → Checkout / Beli</p><div class="chartwrap sm"><canvas id="funnelChart"></canvas></div></div>
+</section>
+
+<section class="grid2">
+<div class="card sec"><h2>🎬 Session Replay</h2><p>Klik satu sesi untuk lihat timeline hand-off &amp; alasan klasifikasi. <span id="sessCount"></span></p><div style="overflow-x:auto"><table><thead><tr><th>Pengunjung</th><th>Agent</th><th>Platform</th><th>Jalur / Path</th><th>Durasi</th><th>Status</th></tr></thead><tbody id="sessBody"></tbody></table></div></div>
+<div class="card detail" id="detail"><h2>🔍 Detail Sesi</h2><p>Klik salah satu sesi di tabel untuk melihat replay-nya di sini.</p><div style="background:var(--card2);border:1px dashed var(--border);border-radius:14px;padding:22px;text-align:center;color:var(--muted);font-size:13px">👆 Pilih sesi — contoh: Claude in Chrome tambah ke keranjang, manusia ambil alih saat checkout.</div></div>
+</section>
+
+<section class="grid3">
+<div class="card sec"><h2>🏆 Top Agents</h2><p>Peringkat agent berdasarkan jumlah sesi</p><div id="topAgents"></div></div>
+<div class="card sec"><h2>⚠️ Di Mana Agent Mentok</h2><p id="stuckSub">Titik paling sering agent berhenti</p><ul class="list" id="stuckList"></ul></div>
+<div class="card sec"><h2>🌍 Devices &amp; Geography</h2><p>Perangkat &amp; lokasi pengunjung agent</p><div class="mini" id="devGeo"></div><div style="margin-top:12px"><h3 style="font-size:13px;margin-bottom:8px">Sources (UTM)</h3><div id="sources"></div></div></div>
+</section>
+
+<footer>Demo — data contoh, tanpa backend, terinspirasi <b>AgentCake by Tartini AI</b> (MIT-style demo).<br>OneCake dibuat untuk GitHub Pages: satu file <code>index.html</code>, Chart.js via CDN, tanpa build step. Data sesi &amp; grafik di atas adalah contoh — bukan traffic asli.</footer>
+</div>
+<script>
+const PLATFORMS={
+all:{label:"Semua",color:"#ec4899",short:"ALL"},
+youtube:{label:"YouTube",color:"#ff0000",short:"YT"},
+facebook:{label:"Facebook",color:"#1877f2",short:"FB"},
+instagram:{label:"Instagram",color:"#e1306c",short:"IG"},
+threads:{label:"Threads",color:"#111111",short:"TH"},
+tiktok:{label:"TikTok",color:"#000000",short:"TT"},
+telegram:{label:"Telegram",color:"#229ed9",short:"TG"},
+whatsapp:{label:"WhatsApp",color:"#25d366",short:"WA"},
+olshop:{label:"Olshop",color:"#f59e0b",short:"OL"}};
+const ORDER=["all","youtube","facebook","instagram","threads","tiktok","telegram","whatsapp","olshop"];
+// base 30 hari per platform
+const DATA={
+youtube:{s:4820,v:3910,views:12480,active:342,agent:18.4,conv:4.2,d:[8.2,12.5,4.1,9.3,6.7,3.9],top:[["Claude in Chrome",38],["ChatGPT",27],["Muse",18],["Grok Bot",11],["Unnamed",6]],stuck:[["Tombol Subscribe",38,"Agent klik Subscribe tapi pop-up login Google muncul, lalu berhenti."],["Link di deskripsi",27,"Link bio/deskripsi tidak kebaca jelas oleh agent."],["Komentar / live chat",19,"Agent mentok baca komentar yang terus update."]]},
+facebook:{s:3650,v:2980,views:9120,active:268,agent:22.1,conv:3.8,d:[6.4,9.8,3.2,7.1,5.4,3.1],top:[["ChatGPT",34],["Claude in Chrome",29],["Muse",16],["Grok Bot",12],["Unnamed",9]],stuck:[["Tombol Follow Page",31,"Agent mentok di verifikasi login Facebook."],["Link Shop di postingan",24,"Link keluar Facebook sering diblokir."],["Messenger / DM",22,"Agent tidak bisa kirim DM tanpa login."]]},
+instagram:{s:5210,v:4210,views:14890,active:389,agent:26.7,conv:5.1,d:[11.2,15.4,5.8,12.6,8.9,4.8],top:[["Claude in Chrome",36],["ChatGPT",30],["Muse",15],["Grok Bot",10],["Unnamed",9]],stuck:[["Link di Bio",41,"Agent mentok: link bio cuma satu, sering bukan link tujuan."],["DM / Checkout",33,"Agent tidak bisa lanjut DM atau checkout tanpa login IG."],["Reels → link produk",26,"Dari Reels ke produk, agent kehilangan konteks."]]},
+threads:{s:1980,v:1640,views:5230,active:142,agent:31.2,conv:2.9,d:[9.1,13.2,4.4,8.8,6.1,2.7],top:[["ChatGPT",37],["Claude in Chrome",28],["Muse",17],["Grok Bot",9],["Unnamed",9]],stuck:[["Link di profil Threads",35,"Agent mentok klik link profil yang tersembunyi."],["Follow dari Threads",28,"Follow butuh login, agent berhenti."],["Repost / quote",18,"Agent bingung bedakan repost vs post asli."]]},
+tiktok:{s:6840,v:5620,views:19840,active:512,agent:29.8,conv:6.3,d:[14.6,18.9,7.2,15.3,11.4,6.1],top:[["Claude in Chrome",39],["ChatGPT",28],["Muse",16],["Grok Bot",10],["Unnamed",7]],stuck:[["Link Bio TikTok",44,"Agent mentok di link bio — cuma 1 link & sering redirect."],["TikTok Shop checkout",36,"Checkout di dalam app, agent tidak bisa lanjut."],["Follow / live gift",21,"Agent mentok saat diminta follow atau kirim gift."]]},
+telegram:{s:2140,v:1780,views:6120,active:168,agent:24.5,conv:3.4,d:[7.8,10.9,3.6,8.4,5.9,3.2],top:[["ChatGPT",33],["Claude in Chrome",30],["Muse",18],["Grok Bot",11],["Unnamed",8]],stuck:[["Join Channel / Grup",42,"Agent mentok: join minta verifikasi / captcha Telegram."],["Tombol Inline Bot",34,"Klik tombol inline bot tidak ada respons yang bisa dibaca agent."],["Pinned Message",25,"Agent mentok baca pinned message yang panjang / berisi banyak link."]]},
+whatsapp:{s:2890,v:2310,views:7840,active:214,agent:19.7,conv:7.8,d:[10.4,8.7,2.9,11.2,7.5,7.4],top:[["Claude in Chrome",35],["ChatGPT",29],["Muse",17],["Grok Bot",10],["Unnamed",9]],stuck:[["Klik Link wa.me",47,"Agent mentok: klik wa.me pindah aplikasi, sesi terputus."],["Buka Katalog WA",32,"Katalog tidak terbuka penuh tanpa aplikasi WhatsApp."],["Kirim Pesan Pertama",28,"Agent mentok kirim pesan pertama — butuh nomor & template chat."]]},
+olshop:{s:3120,v:2540,views:8960,active:245,agent:21.3,conv:8.9,d:[9.8,12.1,4.6,10.5,7.2,8.3],top:[["Claude in Chrome",41],["ChatGPT",26],["Muse",15],["Grok Bot",9],["Unnamed",9]],stuck:[["Checkout / Pembayaran",39,"Agent mentok di halaman pembayaran & OTP."],["Tambah ke Keranjang",24,"Varian ukuran/warna membingungkan agent."],["Login / Daftar",21,"Agent berhenti saat diminta login dulu."]]}
+};
+const MULT={"24h":.08,"7d":.32,"30d":1};
+const SESSIONS=[
+{id:"S-01",type:"Human + agent",agent:"Claude in Chrome",plat:"youtube",path:"/shorts → /watch",dur:"2:14",status:"Selesai",tl:[["0:00–0:42","Agent","Claude in Chrome nonton Shorts, baca deskripsi & klik link."],["0:42–2:14","Manusia","Manusia ambil alih, subscribe channel & nonton sampai habis."]],why:["Nama cocok dengan User-Agent Claude in Chrome.","Verifikasi: signature request terkonfirmasi (Verified).","Lingkungan: ada marker automation di browser.","Perilaku: scroll cepat & klik presisi, lalu jeda manusiawi saat ambil alih."]},
+{id:"S-02",type:"Agent only",agent:"ChatGPT",plat:"tiktok",path:"/video → /bio-link",dur:"1:08",status:"Mentok",tl:[["0:00–0:51","Agent","ChatGPT buka video TikTok, cari link bio."],["0:51–1:08","Agent","Mentok di link bio — redirect tidak terbaca, sesi berhenti."]],why:["Nama cocok dengan pola ChatGPT.","Verifikasi: IP range terpublikasi cocok (Likely).","Lingkungan: cloud browser, tanpa mouse manusia.","Perilaku: navigasi lurus ke bio, tanpa scroll eksplorasi."]},
+{id:"S-03",type:"Human",agent:"—",plat:"instagram",path:"/reels",dur:"3:02",status:"Selesai",tl:[["0:00–3:02","Manusia","Scroll Reels santai, like 2 video, buka profil."]],why:["Tidak ada nama agent yang cocok.","Verifikasi: tidak ada signature agent.","Lingkungan: browser normal, tanpa automation.","Perilaku: gerakan mouse & scroll tidak beraturan khas manusia."]},
+{id:"S-04",type:"Agent only",agent:"Muse",plat:"instagram",path:"/reels → /bio-link",dur:"0:58",status:"Mentok",tl:[["0:00–0:58","Agent","Muse buka Reels, klik bio-link, mentok di DM/checkout."]],why:["Nama cocok dengan Muse.","Verifikasi: Likely — jejak browser Muse terdeteksi.","Lingkungan: headless / automation terdeteksi.","Perilaku: klik cepat berurutan tanpa jeda baca."]},
+{id:"S-05",type:"Human + agent",agent:"Claude in Chrome",plat:"olshop",path:"/produk → /cart → /checkout",dur:"4:31",status:"Selesai",tl:[["0:00–1:20","Agent","Claude tambah kaos ke keranjang, cek varian & harga."],["1:20–4:31","Manusia","Manusia ambil alih, isi alamat & checkout sampai bayar."]],why:["Nama cocok dengan Claude in Chrome.","Verifikasi: Verified via signature.","Lingkungan: marker agent di tab pertama.","Perilaku: agent cepat di katalog, manusia lambat & teliti di checkout."]},
+{id:"S-06",type:"Script bot",agent:"Grok Bot",plat:"facebook",path:"/postingan",dur:"0:12",status:"Selesai",tl:[["0:00–0:12","Bot","Grok Bot crawl postingan, jalankan page script."]],why:["Nama ada di daftar bot publik.","Verifikasi: IP range Grok terkonfirmasi (Verified).","Lingkungan: script bot, tanpa interaksi UI.","Perilaku: load halaman saja, tanpa scroll/klik."]},
+{id:"S-07",type:"Agent only",agent:"ChatGPT",plat:"threads",path:"/profil → /link",dur:"1:22",status:"Mentok",tl:[["0:00–1:22","Agent","ChatGPT baca thread, klik link profil, mentok (login)."]],why:["Nama cocok ChatGPT.","Verifikasi: Likely.","Lingkungan: cloud browser.","Perilaku: baca cepat, klik link profil langsung."]},
+{id:"S-08",type:"Human",agent:"—",plat:"youtube",path:"/watch",dur:"6:40",status:"Selesai",tl:[["0:00–6:40","Manusia","Nonton video panjang, pause & skip beberapa kali."]],why:["Tidak ada jejak agent.","Verifikasi: —","Lingkungan: browser normal.","Perilaku: pause/skip tidak teratur khas manusia."]},
+{id:"S-09",type:"Agent only",agent:"Unnamed",plat:"tiktok",path:"/live",dur:"0:44",status:"Mentok",tl:[["0:00–0:44","Agent","Agent tanpa nama buka live, mentok di gift/follow."]],why:["Nama tidak teridentifikasi → Unnamed.","Verifikasi: tidak terkonfirmasi.","Lingkungan: automation terdeteksi.","Perilaku: pola klik mekanis berulang."]},
+{id:"S-10",type:"Human + agent",agent:"Muse",plat:"facebook",path:"/page → /shop",dur:"2:47",status:"Selesai",tl:[["0:00–1:05","Agent","Muse buka Page & katalog Shop."],["1:05–2:47","Manusia","Manusia ambil alih, tanya harga via Messenger."]],why:["Nama cocok Muse.","Verifikasi: Likely.","Lingkungan: marker automation.","Perilaku: hand-off jelas agent → manusia di Messenger."]},
+{id:"S-11",type:"Agent only",agent:"Claude in Chrome",plat:"telegram",path:"/channel → /pin-message",dur:"1:31",status:"Mentok",tl:[["0:00–0:48","Agent","Claude buka channel Telegram, baca postingan terbaru."],["0:48–1:31","Agent","Mentok baca pinned message — panjang & banyak link."]],why:["Nama cocok Claude in Chrome.","Verifikasi: Verified.","Lingkungan: marker automation di browser.","Perilaku: scroll cepat di channel, berhenti di pinned message."]},
+{id:"S-12",type:"Human + agent",agent:"ChatGPT",plat:"telegram",path:"/bot-link → /grup",dur:"2:05",status:"Mentok",tl:[["0:00–0:55","Agent","ChatGPT klik bot-link, buka bot Telegram."],["0:55–2:05","Manusia","Manusia ambil alih, coba join grup — minta verifikasi, berhenti."]],why:["Nama cocok ChatGPT.","Verifikasi: Likely — IP range cocok.","Lingkungan: cloud browser.","Perilaku: agent cepat di bot, manusia berhenti di verifikasi join."]},
+{id:"S-13",type:"Agent only",agent:"Muse",plat:"telegram",path:"/grup → /bot-link",dur:"0:52",status:"Mentok",tl:[["0:00–0:52","Agent","Muse coba klik tombol inline bot di grup, tidak ada respons terbaca."]],why:["Nama cocok Muse.","Verifikasi: Likely.","Lingkungan: automation terdeteksi.","Perilaku: klik inline button berulang tanpa hasil."]},
+{id:"S-14",type:"Human + agent",agent:"Claude in Chrome",plat:"whatsapp",path:"/wa-me-link → /click-to-chat",dur:"1:48",status:"Mentok",tl:[["0:00–0:40","Agent","Claude klik link wa.me dari bio Instagram."],["0:40–1:48","Manusia","Manusia ambil alih — link pindah aplikasi, sesi web terputus."]],why:["Nama cocok Claude in Chrome.","Verifikasi: Verified.","Lingkungan: marker agent.","Perilaku: klik wa.me lalu hand-off, aplikasi eksternal tidak terlacak."]},
+{id:"S-15",type:"Agent only",agent:"ChatGPT",plat:"whatsapp",path:"/katalog → /click-to-chat",dur:"1:12",status:"Mentok",tl:[["0:00–1:12","Agent","ChatGPT buka katalog WhatsApp, mentok — katalog tidak terbuka penuh di web."]],why:["Nama cocok ChatGPT.","Verifikasi: Likely.","Lingkungan: cloud browser.","Perilaku: navigasi katalog lurus, tanpa interaksi manusia."]},
+{id:"S-16",type:"Human",agent:"—",plat:"whatsapp",path:"/channel-wa",dur:"2:36",status:"Selesai",tl:[["0:00–2:36","Manusia","Buka Channel WA, baca update, klik satu link produk."]],why:["Tidak ada nama agent.","Verifikasi: —","Lingkungan: browser normal.","Perilaku: scroll pelan & jeda baca khas manusia."]},
+{id:"S-17",type:"Agent only",agent:"Grok Bot",plat:"youtube",path:"/channel",dur:"0:19",status:"Selesai",tl:[["0:00–0:19","Bot","Grok Bot crawl channel YouTube."]],why:["Nama di daftar bot publik.","Verifikasi: Verified via IP range.","Lingkungan: script bot.","Perilaku: load saja, tanpa klik."]},
+{id:"S-18",type:"Human + agent",agent:"Claude in Chrome",plat:"tiktok",path:"/video → /shop → /checkout",dur:"3:54",status:"Selesai",tl:[["0:00–1:30","Agent","Claude buka TikTok Shop dari video."],["1:30–3:54","Manusia","Manusia ambil alih & selesaikan checkout di app."]],why:["Nama cocok Claude in Chrome.","Verifikasi: Verified.","Lingkungan: marker automation.","Perilaku: hand-off agent → manusia di checkout."]},
+{id:"S-19",type:"Agent only",agent:"Unnamed",plat:"threads",path:"/postingan",dur:"0:37",status:"Mentok",tl:[["0:00–0:37","Agent","Agent tanpa nama baca Threads, mentok di follow (login)."]],why:["Nama tidak teridentifikasi → Unnamed.","Verifikasi: tidak terkonfirmasi.","Lingkungan: automation.","Perilaku: pola baca mekanis."]},
+{id:"S-20",type:"Human",agent:"—",plat:"olshop",path:"/produk",dur:"2:09",status:"Selesai",tl:[["0:00–2:09","Manusia","Bandingkan 3 produk, baca review, tambah ke wishlist."]],why:["Tidak ada jejak agent.","Verifikasi: —","Lingkungan: browser normal.","Perilaku: scroll & jeda baca review khas manusia."]},
+{id:"S-21",type:"Agent only",agent:"ChatGPT",plat:"instagram",path:"/bio-link → /katalog",dur:"1:04",status:"Mentok",tl:[["0:00–1:04","Agent","ChatGPT klik bio-link IG, mentok di katalog."]],why:["Nama cocok ChatGPT.","Verifikasi: Likely.","Lingkungan: cloud browser.","Perilaku: klik langsung ke katalog tanpa eksplorasi."]},
+{id:"S-22",type:"Human + agent",agent:"Muse",plat:"facebook",path:"/reels → /bio-link",dur:"2:22",status:"Selesai",tl:[["0:00–0:58","Agent","Muse nonton Reels FB & klik bio-link."],["0:58–2:22","Manusia","Manusia ambil alih, isi form & kirim pesan."]],why:["Nama cocok Muse.","Verifikasi: Likely.","Lingkungan: marker automation.","Perilaku: hand-off jelas di bio-link."]},
+];
+const THEMES=[["cake","Cake","Pink • Krem • Playful",["#ec4899","#f59e0b","#fff1f2"]],["minimal","Minimal","Putih bersih, rapi",["#0f172a","#2563eb","#f8fafc"]],["neon","Neon Dark","Ungu • Cyan glow",["#a855f7","#22d3ee","#0f0a2e"]],["glass","Glass Pro","Dark glass premium",["#38bdf8","#818cf8","#0f172a"]],["sunset","Sunset","Oranye • Pink hangat",["#ea580c","#db2777","#fff7ed"]],["ocean","Ocean","Biru • Toska segar",["#0284c7","#0d9488","#ecfeff"]]];
+const PALETTES=[["Default",["#22c55e","#8b5cf6","#ef4444","#f59e0b"]],["Sunset",["#16a34a","#ea580c","#dc2626","#db2777"]],["Ocean",["#0ea5e9","#0284c7","#64748b","#0d9488"]],["Neon",["#4ade80","#a855f7","#f43f5e","#22d3ee"]]];
+let state={plat:"all",range:"30d",theme:localStorage.getItem("oc_theme")||"cake",accent:localStorage.getItem("oc_accent")||"",bg:localStorage.getItem("oc_bg")||"",card:localStorage.getItem("oc_card")||"",chart:{human:localStorage.getItem("oc_c_human")||"#22c55e",agent:localStorage.getItem("oc_c_agent")||"#8b5cf6",bot:localStorage.getItem("oc_c_bot")||"#ef4444",mixed:localStorage.getItem("oc_c_mixed")||"#f59e0b"}};
+const $=s=>document.querySelector(s);const fmt=n=>Math.round(n).toLocaleString("id-ID");
+function agg(){if(state.plat==="all"){let o={s:0,v:0,views:0,active:0,agent:0,conv:0};let w=0;for(const k of Object.keys(DATA)){const d=DATA[k];o.s+=d.s;o.v+=d.v;o.views+=d.views;o.active+=d.active;o.agent+=d.agent*d.s;o.conv+=d.conv*d.s;w+=d.s}o.agent/=w;o.conv/=w;o.d=[10.1,14.2,5.2,11.8,8.3,5.6];return o}return DATA[state.plat]}
+function scaled(){const m=MULT[state.range];const a=agg();return{s:a.s*m,v:a.v*m,views:a.views*m,active:a.active*m,agent:a.agent,conv:a.conv,d:a.d}}
+function trendData(){const a=agg();const m=MULT[state.range];const h=[],g=[];for(let i=0;i<14;i++){const f=.75+((i*37+11)%40)/100;h.push(Math.round(a.s*m/14*(1-a.agent/100)*f));g.push(Math.round(a.s*m/14*(a.agent/100)*f*1.15))}return{h,g}}
+
+let charts={};
+function applyTheme(){document.body.dataset.theme=state.theme;const b=document.body.style;if(state.accent)b.setProperty("--accent",state.accent);if(state.bg)b.setProperty("--bg",state.bg);if(state.card)b.setProperty("--card",state.card);localStorage.setItem("oc_theme",state.theme);if(state.accent)localStorage.setItem("oc_accent",state.accent);if(state.bg)localStorage.setItem("oc_bg",state.bg);if(state.card)localStorage.setItem("oc_card",state.card);document.querySelectorAll(".theme").forEach(el=>el.classList.toggle("active",el.dataset.t===state.theme));syncPickers()}
+function renderThemes(){$("#themes").innerHTML=THEMES.map(([k,n,d,sw])=>`<button class="theme" data-t="${k}" onclick="setTheme('${k}')"><b>${n}</b><span>${d}</span><span class="swatches">${sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span></button>`).join("");
+$("#palettes").innerHTML=PALETTES.map(([n,cs],i)=>`<button class="btn ghost" style="padding:8px 12px" onclick="setPalette(${i})">${n}</button>`).join("");
+$("#pickers").innerHTML=[["accent","Warna Aksen","oc_accent","#ec4899"],["bg","Warna Latar","oc_bg","#fff1f2"],["card","Warna Kartu","oc_card","#ffffff"],["human","Grafik • Human","oc_c_human",state.chart.human],["agent","Grafik • Agent","oc_c_agent",state.chart.agent],["bot","Grafik • Script Bot","oc_c_bot",state.chart.bot],["mixed","Grafik • Human+Agent","oc_c_mixed",state.chart.mixed]].map(([key,label,ls,def])=>`<div class="picker"><label>${label}</label><input type="color" data-k="${key}" value="${key==="accent"?(state.accent||def):key==="bg"?(state.bg||def):key==="card"?(state.card||def):state.chart[key]||def}" oninput="onColor(this)"><div class="hex" id="hex-${key}">${key==="accent"?(state.accent||def):key==="bg"?(state.bg||def):key==="card"?(state.card||def):state.chart[key]||def}</div></div>`).join("")}
+function syncPickers(){["accent","bg","card","human","agent","bot","mixed"].forEach(k=>{const el=document.querySelector(`#hex-${k}`);if(el)el.textContent=k==="accent"?(state.accent||"default"):k==="bg"?(state.bg||"default"):k==="card"?(state.card||"default"):state.chart[k]})}
+function setTheme(t){state.theme=t;state.accent="";state.bg="";state.card="";localStorage.removeItem("oc_accent");localStorage.removeItem("oc_bg");localStorage.removeItem("oc_card");document.body.style.removeProperty("--accent");document.body.style.removeProperty("--bg");document.body.style.removeProperty("--card");applyTheme();renderThemes()}
+function setPalette(i){const cs=PALETTES[i][1];state.chart={human:cs[0],agent:cs[1],bot:cs[2],mixed:cs[3]};Object.entries(state.chart).forEach(([k,v])=>localStorage.setItem("oc_c_"+k,v));renderThemes();updateCharts()}
+function onColor(el){const k=el.dataset.k,v=el.value;if(k==="accent"){state.accent=v;document.body.style.setProperty("--accent",v);localStorage.setItem("oc_accent",v)}else if(k==="bg"){state.bg=v;document.body.style.setProperty("--bg",v);localStorage.setItem("oc_bg",v)}else if(k==="card"){state.card=v;document.body.style.setProperty("--card",v);localStorage.setItem("oc_card",v)}else{state.chart[k]=v;localStorage.setItem("oc_c_"+k,v);updateCharts()}const h=document.querySelector("#hex-"+k);if(h)h.textContent=v}
+function resetAll(){Object.keys(localStorage).filter(k=>k.startsWith("oc_")).forEach(k=>localStorage.removeItem(k));state={plat:state.plat,range:state.range,theme:"cake",accent:"",bg:"",card:"",chart:{human:"#22c55e",agent:"#8b5cf6",bot:"#ef4444",mixed:"#f59e0b"}};document.body.style.removeProperty("--accent");document.body.style.removeProperty("--bg");document.body.style.removeProperty("--card");applyTheme();renderThemes();renderAll()}
+function renderTabs(){$("#tabs").innerHTML=ORDER.map(k=>{const p=PLATFORMS[k];return `<button class="tab ${state.plat===k?"active":""}" onclick="setPlat('${k}')"><span class="dot" style="background:${p.color}"></span>${p.label}</button>`}).join("")}
+function setPlat(k){state.plat=k;renderAll()}
+function animateNum(el,target,isFloat,suffix){const start=performance.now(),dur=800;function f(t){const p=Math.min(1,(t-start)/dur),e=1-Math.pow(1-p,3),v=target*e;el.textContent=isFloat?v.toFixed(1).replace(".",",")+suffix:fmt(v)+suffix;if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+function renderKPIs(){const a=scaled();const items=[["Sesi",a.s,"sesi",a.d[0],"+","👥"],["Pengunjung",a.v,"pengunjung",a.d[1],"+","🧑"],["Tayangan",a.views,"tayangan",a.d[2],"+","👁️"],["Waktu Aktif",a.active,"mnt total",a.d[3],"+","⏱️"],["% Agent",a.agent,"dari semua sesi",a.d[4],"+","🤖"],["Konversi Agent",a.conv,"agent → aksi",a.d[5],"+","🎯"]];$("#kpis").innerHTML=items.map(([l,v,foot,d,sign,ic],i)=>`<div class="card kpi"><div class="lbl">${ic} ${l}</div><div class="val" id="kpi-${i}">0</div><div class="delta ${d>=0?"up":"down"}">${d>=0?"▲":"▼"} ${Math.abs(d).toString().replace(".",",")}% vs periode lalu</div><div class="foot">${foot}</div></div>`).join("");items.forEach(([l,v],i)=>animateNum(document.querySelector("#kpi-"+i),v,l==="% Agent"||l==="Konversi Agent",l==="% Agent"?"%":l==="Konversi Agent"?"%":""))}
+function badge(t){return t==="Human"?'<span class="badge b-human">● Human</span>':t==="Agent only"?'<span class="badge b-agent">🤖 Agent only</span>':t==="Human + agent"?'<span class="badge b-mixed">🤖+🧑 Human+agent</span>':'<span class="badge b-bot">⚙️ Script bot</span>'}
+function renderSessions(){const list=SESSIONS.filter(s=>state.plat==="all"||s.plat===state.plat);$("#sessCount").textContent=`• ${list.length} sesi ditampilkan (total ${SESSIONS.length})`;$("#sessBody").innerHTML=list.map(s=>{const p=PLATFORMS[s.plat];return `<tr class="row" onclick="showDetail('${s.id}')"><td>${badge(s.type)}<div style="font-size:11px;color:var(--muted);margin-top:3px">${s.id}</div></td><td>${s.agent}</td><td><span class="plat"><i style="background:${p.color}">${p.short}</i>${p.label}</span></td><td>${s.path}</td><td>${s.dur}</td><td>${s.status==="Selesai"?'<span class="badge b-ok">✓ Selesai</span>':'<span class="badge b-stuck">⚠ Mentok</span>'}</td></tr>`}).join("")||`<tr><td colspan="6" style="text-align:center;color:var(--muted)">Tidak ada sesi untuk filter ini.</td></tr>`}
+function showDetail(id){const s=SESSIONS.find(x=>x.id===id);const p=PLATFORMS[s.plat];const labels=["Nama","Verifikasi","Lingkungan","Perilaku"];$("#detail").innerHTML=`<h2>🔍 Detail Sesi ${s.id}</h2><p>${badge(s.type)} &nbsp; <b>${s.agent}</b> • ${p.label} • ${s.path} • ${s.dur} • ${s.status}</p><h3 style="font-size:14px;margin:6px 0">⏱️ Timeline Hand-off</h3><div class="timeline">${s.tl.map(([t,who,txt])=>`<div class="step"><span class="t">${t}</span><p><b>${who}:</b> ${txt}</p></div>`).join("")}</div><h3 style="font-size:14px;margin:10px 0">❓ Kenapa klasifikasi ini — 4 lapis bukti</h3><div class="layers">${s.why.map((w,i)=>`<div class="layer"><b>${i+1}. ${labels[i]}</b><p>${w}</p></div>`).join("")}</div>`;document.querySelector("#detail").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function renderExtras(){const a=agg();let top=a.top;if(state.plat==="all"){const m={};SESSIONS.forEach(s=>{if(s.agent!=="—")m[s.agent]=(m[s.agent]||0)+1});top=Object.entries(m).sort((x,y)=>y[1]-x[1]).map(([n,c])=>[n,Math.round(c/SESSIONS.length*100)])}
+$("#topAgents").innerHTML=top.map(([n,p],i)=>`<div class="rank"><span class="n">${i+1}</span><div style="flex:1"><b style="font-size:13px">${n}</b><div class="bar" style="margin-top:6px"><i style="width:${p}%"></i></div></div><b>${p}%</b></div>`).join("");
+const stuck=state.plat==="all"?[...Object.values(DATA).flatMap(d=>d.stuck)].slice(0,5):a.stuck;
+$("#stuckSub").textContent=state.plat==="all"?"Titik paling sering agent berhenti — semua platform":`Titik paling sering agent berhenti — ${PLATFORMS[state.plat].label}`;
+$("#stuckList").innerHTML=stuck.map(([t,pct,txt])=>`<li><b>${t} — ${pct}%</b><br><span style="color:var(--muted)">${txt}</span></li>`).join("");
+$("#devGeo").innerHTML=[["💻 Desktop","58%"],["📱 Mobile","34%"],["📟 Tablet","8%"],["🇮🇩 Indonesia","71%"],["🇸🇬 Singapura","12%"],["🌍 Lainnya","17%"]].map(([k,v])=>`<div><b>${v}</b><br><span style="color:var(--muted)">${k}</span></div>`).join("");
+const src=[["instagram.com / bio",34],["tiktok.com / bio",28],["youtube.com / deskripsi",18],["google / organic",12],["wa.me / direct",8]];
+$("#sources").innerHTML=src.map(([n,p])=>`<div class="rank"><div style="flex:1;font-size:13px">${n}<div class="bar" style="margin-top:6px"><i style="width:${p}%"></i></div></div><b>${p}%</b></div>`).join("")}
+function initCharts(){const c=state.chart;const tr=trendData();const labels=Array.from({length:14},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(13-i));return d.getDate()+"/"+(d.getMonth()+1)});
+charts.trend=new Chart($("#trendChart"),{type:"line",data:{labels,datasets:[{label:"Human",data:tr.h,borderColor:c.human,backgroundColor:c.human+"33",fill:true,tension:.4,pointRadius:2},{label:"Agent",data:tr.g,borderColor:c.agent,backgroundColor:c.agent+"33",fill:true,tension:.4,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#888"}}},scales:{x:{ticks:{color:"#888"}},y:{ticks:{color:"#888"}}}}});
+const a=agg();charts.donut=new Chart($("#donutChart"),{type:"doughnut",data:{labels:(state.plat==="all"?[["Claude in Chrome",38],["ChatGPT",29],["Muse",16],["Grok Bot",10],["Unnamed",7]]:a.top).map(x=>x[0]),datasets:[{data:(state.plat==="all"?[38,29,16,10,7]:a.top.map(x=>x[1])),backgroundColor:[c.agent,c.human,c.mixed,c.bot,"#94a3b8"],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{color:"#888",boxWidth:12}}}}});
+charts.bar=new Chart($("#barChart"),{type:"bar",data:{labels:Object.keys(DATA).map(k=>PLATFORMS[k].label),datasets:[{label:"Sesi (30 hari)",data:Object.values(DATA).map(d=>d.s),backgroundColor:Object.keys(DATA).map(k=>PLATFORMS[k].color),borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#888"}},y:{ticks:{color:"#888"}}}}});
+const m=MULT[state.range];charts.funnel=new Chart($("#funnelChart"),{type:"bar",data:{labels:["Lihat","Klik Bio","Follow / Subscribe","Checkout / Beli"],datasets:[{data:[Math.round(a.s*m),Math.round(a.s*m*.42),Math.round(a.s*m*.21),Math.round(a.s*m*.21*a.conv/100*4)],backgroundColor:[c.human,c.agent,c.mixed,c.bot],borderRadius:8}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#888"}},y:{ticks:{color:"#888"}}}}});}
+function updateCharts(){if(!charts.trend)return;const c=state.chart;const tr=trendData();charts.trend.data.datasets[0].data=tr.h;charts.trend.data.datasets[0].borderColor=c.human;charts.trend.data.datasets[0].backgroundColor=c.human+"33";charts.trend.data.datasets[1].data=tr.g;charts.trend.data.datasets[1].borderColor=c.agent;charts.trend.data.datasets[1].backgroundColor=c.agent+"33";charts.trend.update();
+const a=agg();const top=state.plat==="all"?[38,29,16,10,7]:a.top.map(x=>x[1]);charts.donut.data.labels=state.plat==="all"?["Claude in Chrome","ChatGPT","Muse","Grok Bot","Unnamed"]:a.top.map(x=>x[0]);charts.donut.data.datasets[0].data=top;charts.donut.data.datasets[0].backgroundColor=[c.agent,c.human,c.mixed,c.bot,"#94a3b8"];charts.donut.update();
+const m=MULT[state.range];charts.funnel.data.datasets[0].data=[Math.round(a.s*m),Math.round(a.s*m*.42),Math.round(a.s*m*.21),Math.round(a.s*m*.21*a.conv/100*4)];charts.funnel.data.datasets[0].backgroundColor=[c.human,c.agent,c.mixed,c.bot];charts.funnel.update();
+if(state.plat==="all"){charts.bar.data.datasets[0].data=Object.values(DATA).map(d=>Math.round(d.s*m))}else{charts.bar.data.datasets[0].data=Object.values(DATA).map(d=>Math.round(d.s*m))}charts.bar.update();
+$("#trendSub").textContent=`${PLATFORMS[state.plat].label} • ${state.range==="24h"?"24 jam":state.range==="7d"?"7 hari":"30 hari"} terakhir`}
+function renderAll(){renderTabs();renderKPIs();renderSessions();renderExtras();updateCharts();document.querySelectorAll(".date").forEach(b=>b.classList.toggle("active",b.dataset.d===state.range))}
+document.querySelectorAll(".date").forEach(b=>b.addEventListener("click",()=>{state.range=b.dataset.d;renderAll()}));
+function tick(){const d=new Date();$("#clock").textContent=d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})+" • "+d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+" WIB"}
+renderThemes();applyTheme();renderAll();initCharts();updateCharts();tick();setInterval(tick,30000);
+</script></div></body></html>
